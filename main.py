@@ -52,14 +52,26 @@ HTTPXClientInstrumentor().instrument(tracer_provider=_otel_provider)
 # ---------------------------------------------------------------------------
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "mistralai/ministral-3b-2512")
 APP_API_KEY = os.getenv("APP_API_KEY")
 
-if not OPENAI_API_KEY:
-    raise RuntimeError("OPENAI_API_KEY is not set in .env")
 if not APP_API_KEY:
     raise RuntimeError("APP_API_KEY is not set in .env")
 
-openai_client = OpenAI(api_key=OPENAI_API_KEY)
+# OpenRouter (default model: mistralai/ministral-3b-2512) takes priority over
+# OpenAI when OPENROUTER_API_KEY is set; OpenAI gpt-4o-mini is the fallback.
+if OPENROUTER_API_KEY:
+    openai_client = OpenAI(
+        api_key=OPENROUTER_API_KEY,
+        base_url="https://openrouter.ai/api/v1",
+    )
+    LLM_MODEL = OPENROUTER_MODEL
+elif OPENAI_API_KEY:
+    openai_client = OpenAI(api_key=OPENAI_API_KEY)
+    LLM_MODEL = "gpt-4o-mini"
+else:
+    raise RuntimeError("Set OPENROUTER_API_KEY (or OPENAI_API_KEY) in .env")
 
 # ---------------------------------------------------------------------------
 # FastAPI app
@@ -157,6 +169,7 @@ def ask(body: AskRequest, _: str = Security(require_api_key)):
     result = run_agent(
         question=body.question,
         client=openai_client,
+        model=LLM_MODEL,
         max_turns=body.max_turns,
     )
     return AskResponse(

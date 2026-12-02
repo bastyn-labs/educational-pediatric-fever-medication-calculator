@@ -104,8 +104,9 @@ _action_re = re.compile(r"^Action: (\w+): (.*)$")
 
 
 class Agent:
-    def __init__(self, client: OpenAI, system: str = SYSTEM_PROMPT):
+    def __init__(self, client: OpenAI, model: str, system: str = SYSTEM_PROMPT):
         self.client = client
+        self.model = model
         self.messages: list[dict] = [{"role": "system", "content": system}]
 
     def __call__(self, message: str) -> str:
@@ -116,7 +117,7 @@ class Agent:
 
     def _execute(self) -> str:
         completion = self.client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=self.model,
             temperature=0,
             messages=self.messages,
         )
@@ -127,7 +128,7 @@ class Agent:
 # ReAct loop
 # ---------------------------------------------------------------------------
 
-def run_agent(question: str, client: OpenAI, max_turns: int = 8) -> dict:
+def run_agent(question: str, client: OpenAI, model: str, max_turns: int = 8) -> dict:
     """
     Runs the full ReAct loop for a user question.
 
@@ -135,7 +136,7 @@ def run_agent(question: str, client: OpenAI, max_turns: int = 8) -> dict:
       - answer: final answer string
       - steps: list of intermediate steps (for transparency)
     """
-    bot = Agent(client)
+    bot = Agent(client, model)
     next_prompt = question
     steps: list[dict] = []
 
