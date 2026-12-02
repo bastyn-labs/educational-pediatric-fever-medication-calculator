@@ -45,7 +45,7 @@ Tools are plain Python functions — no LangChain, no LangGraph.
 
 ```bash
 cp .env.example .env
-# edit .env and fill in OPENAI_API_KEY and APP_API_KEY
+# edit .env and fill in OPENROUTER_API_KEY and APP_API_KEY
 
 uv sync
 uv run uvicorn main:app --reload
@@ -65,7 +65,9 @@ docker run -p 8000:8000 --env-file .env benuron-agent
 
 | Variable | Description |
 |---|---|
-| `OPENAI_API_KEY` | OpenAI API key |
+| `OPENROUTER_API_KEY` | OpenRouter API key (preferred; takes priority over `OPENAI_API_KEY`) |
+| `OPENROUTER_MODEL` | Optional. Defaults to `mistralai/ministral-3b-2512` |
+| `OPENAI_API_KEY` | Fallback when no OpenRouter key is set (uses `gpt-4o-mini`) |
 | `APP_API_KEY` | Secret passed in the `X-API-Key` request header |
 
 ## API
